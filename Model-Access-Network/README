@@ -1,0 +1,354 @@
+# AI Model Marketplace Smart Contract
+A comprehensive decentralized marketplace built on the Stacks blockchain for AI model access management with secure swapping, fee distribution, and decentralized ownership.
+
+## Overview
+This smart contract enables users to:
+- Register AI models with custom pricing
+- Purchase access rights to different AI models
+- Seamlessly switch between AI models
+- Earn revenue from model usage
+- Manage marketplace operations
+
+## Features
+### Core Functionality
+- **Model Registration**: Create and list AI models with custom descriptions and pricing
+- **Model Swapping**: Switch between different AI models with automatic payment processing
+- **Access Management**: Track user permissions and access history
+- **Revenue Sharing**: Automatic distribution of fees between model owners and platform
+- **Batch Operations**: Execute multiple model swaps in a single transaction
+
+### Financial Management
+- **Deposit System**: Users deposit STX into the marketplace for seamless transactions
+- **Withdrawal System**: Users can withdraw their available balance at any time
+- **Fee Structure**: Configurable platform fees (default 2.5%, maximum 10%)
+- **Revenue Tracking**: Comprehensive tracking of all transactions and earnings
+
+### Administrative Controls
+- **Marketplace Suspension**: Emergency pause functionality
+- **Fee Management**: Update platform fee percentages
+- **Revenue Withdrawal**: Platform owner can withdraw accumulated fees
+- **Model Updates**: Owners can modify their model configurations
+
+## Constants
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `MAXIMUM-FEE-BASIS-POINTS` | 1000 | Maximum platform fee (10%) |
+| `MINIMUM-MODEL-COST-MICRO-STX` | 100000 | Minimum model cost (0.1 STX) |
+| `MAXIMUM-BATCH-OPERATIONS-LIMIT` | 10 | Maximum swaps per batch |
+| `DEFAULT-PLATFORM-FEE-BASIS-POINTS` | 250 | Default platform fee (2.5%) |
+
+## Error Codes
+### Authorization Errors
+- `u100` - Unauthorized access denied
+- `u111` - Model owner permission required
+
+### Model State Errors
+- `u101` - Model not found in registry
+- `u104` - Model already exists in registry
+- `u108` - Model inactive, cannot swap
+- `u105` - Identical model swap attempted
+
+### Financial Errors
+- `u102` - Insufficient funds for transaction
+- `u103` - Invalid amount provided
+- `u110` - Insufficient balance for withdrawal
+- `u112` - Fee percentage exceeds maximum
+
+### Validation Errors
+- `u107` - Invalid model identifier provided
+- `u109` - Batch limit exceeded
+- `u113` - Invalid input data provided
+
+### Contract State Errors
+- `u106` - Contract suspended, no operations allowed
+
+## Data Structures
+### AI Model Registry
+Stores complete model metadata:
+- Model display name (max 50 characters)
+- Full description (max 200 characters)
+- Swap access cost in micro-STX
+- Model creator/owner address
+- Active status
+- Transaction count and revenue tracking
+- Creation and update block heights
+
+### User Financial Balances
+Tracks user financial data:
+- Current available balance
+- Lifetime total deposited
+- Lifetime total spent
+- Last transaction block height
+
+### User Model Assignments
+Records current model selection:
+- Active assigned model identifier
+- Assignment timestamp
+- Previous model identifier
+
+### Access Permissions
+Manages user access rights:
+- Valid access permission status
+- First purchase block height
+- Most recent access block height
+- Total swaps to specific model
+
+### Performance Analytics
+Tracks model performance:
+- Total unique users
+- Cumulative revenue generated
+- Average daily swaps
+- Most recent swap timestamp
+
+## Public Functions
+### User Functions
+
+#### `user-deposit-funds-to-marketplace-balance`
+```clarity
+(user-deposit-funds-to-marketplace-balance (deposit-amount-micro-stx uint))
+```
+Deposits STX into the user's marketplace balance for future transactions.
+
+**Parameters:**
+- `deposit-amount-micro-stx`: Amount to deposit in micro-STX
+
+**Returns:** New available balance
+
+---
+
+#### `user-withdraw-funds-from-marketplace-balance`
+```clarity
+(user-withdraw-funds-from-marketplace-balance (withdrawal-amount-micro-stx uint))
+```
+Withdraws STX from the user's marketplace balance back to their wallet.
+
+**Parameters:**
+- `withdrawal-amount-micro-stx`: Amount to withdraw in micro-STX
+
+**Returns:** Remaining balance after withdrawal
+
+---
+
+#### `execute-user-model-swap-transaction`
+```clarity
+(execute-user-model-swap-transaction (target-model-id uint))
+```
+Executes a swap to a different AI model, processing payment and updating all relevant records.
+
+**Parameters:**
+- `target-model-id`: Identifier of the model to swap to
+
+**Returns:** The swapped model identifier
+
+---
+
+#### `execute-batch-model-swap-transactions`
+```clarity
+(execute-batch-model-swap-transactions (target-model-identifiers-list (list 10 uint)))
+```
+Executes multiple model swaps in a single transaction (maximum 10).
+
+**Parameters:**
+- `target-model-identifiers-list`: List of model IDs to swap to
+
+**Returns:** List of swap results
+
+---
+
+#### `register-new-ai-model-in-marketplace`
+```clarity
+(register-new-ai-model-in-marketplace 
+  (model-display-name (string-ascii 50))
+  (model-full-description (string-ascii 200))
+  (swap-access-cost-micro-stx uint))
+```
+Registers a new AI model in the marketplace.
+
+**Parameters:**
+- `model-display-name`: Display name (1-50 characters)
+- `model-full-description`: Detailed description (1-200 characters)
+- `swap-access-cost-micro-stx`: Cost to swap to this model (minimum 0.1 STX)
+
+**Returns:** Assigned model identifier
+
+---
+
+#### `update-existing-ai-model-configuration`
+```clarity
+(update-existing-ai-model-configuration
+  (model-id uint)
+  (updated-model-display-name (string-ascii 50))
+  (updated-model-full-description (string-ascii 200))
+  (updated-swap-access-cost-micro-stx uint)
+  (updated-is-model-active bool))
+```
+Updates configuration for an existing AI model (owner only).
+
+**Parameters:**
+- `model-id`: Identifier of the model to update
+- `updated-model-display-name`: New display name
+- `updated-model-full-description`: New description
+- `updated-swap-access-cost-micro-stx`: New swap cost
+- `updated-is-model-active`: Active status
+
+**Returns:** Success boolean
+
+---
+
+#### `emergency-user-fund-recovery-withdrawal`
+```clarity
+(emergency-user-fund-recovery-withdrawal)
+```
+Emergency function to withdraw all funds when marketplace is suspended.
+
+**Returns:** Amount withdrawn
+
+---
+
+### Administrative Functions
+
+#### `admin-suspend-marketplace-operations`
+```clarity
+(admin-suspend-marketplace-operations)
+```
+Suspends all marketplace operations (deployer only).
+
+**Returns:** Success boolean
+
+---
+
+#### `admin-resume-marketplace-operations`
+```clarity
+(admin-resume-marketplace-operations)
+```
+Resumes marketplace operations after suspension (deployer only).
+
+**Returns:** Success boolean
+
+---
+
+#### `admin-update-platform-fee-percentage`
+```clarity
+(admin-update-platform-fee-percentage (new-fee-basis-points uint))
+```
+Updates the platform fee percentage (deployer only).
+
+**Parameters:**
+- `new-fee-basis-points`: New fee in basis points (max 1000 = 10%)
+
+**Returns:** Success boolean
+
+---
+
+#### `admin-withdraw-accumulated-platform-revenue`
+```clarity
+(admin-withdraw-accumulated-platform-revenue (withdrawal-amount-micro-stx uint))
+```
+Withdraws accumulated platform revenue (deployer only).
+
+**Parameters:**
+- `withdrawal-amount-micro-stx`: Amount to withdraw
+
+**Returns:** Amount withdrawn
+
+---
+
+#### `initialize-marketplace-with-default-ai-models`
+```clarity
+(initialize-marketplace-with-default-ai-models)
+```
+Initializes the marketplace with three default AI models (deployer only, one-time setup).
+
+**Returns:** Success boolean
+
+## Read-Only Functions
+
+### `get-model-complete-details`
+Returns complete details for a specific model.
+
+### `get-user-current-available-balance`
+Returns user's current available balance in micro-STX.
+
+### `get-user-lifetime-total-deposits`
+Returns user's total lifetime deposits.
+
+### `get-user-currently-assigned-model-id`
+Returns the model ID currently assigned to the user.
+
+### `check-user-has-model-access-permission`
+Checks if a user has access permission to a specific model.
+
+### `get-current-platform-fee-basis-points`
+Returns the current platform fee in basis points.
+
+### `get-marketplace-suspension-status`
+Returns whether the marketplace is currently suspended.
+
+### `get-next-model-identifier-for-registration`
+Returns the next available model identifier.
+
+### `calculate-platform-fee-from-amount`
+Calculates the platform fee for a given transaction amount.
+
+### `get-comprehensive-marketplace-statistics`
+Returns overall marketplace statistics including revenue, transactions, and model count.
+
+### `get-model-detailed-performance-analytics`
+Returns detailed performance analytics for a specific model.
+
+## Usage Examples
+
+### Registering a New Model
+```clarity
+(contract-call? .ai-marketplace register-new-ai-model-in-marketplace
+  "My AI Model"
+  "A powerful AI model for natural language processing and analysis"
+  u500000) ;; 0.5 STX per swap
+```
+
+### Depositing Funds
+```clarity
+(contract-call? .ai-marketplace user-deposit-funds-to-marketplace-balance
+  u10000000) ;; Deposit 10 STX
+```
+
+### Swapping to a Model
+```clarity
+(contract-call? .ai-marketplace execute-user-model-swap-transaction
+  u1) ;; Swap to model ID 1
+```
+
+### Batch Swapping
+```clarity
+(contract-call? .ai-marketplace execute-batch-model-swap-transactions
+  (list u1 u2 u3)) ;; Swap to models 1, 2, and 3
+```
+
+### Checking Balance
+```clarity
+(contract-call? .ai-marketplace get-user-current-available-balance
+  'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM)
+```
+
+## Revenue Model
+
+The marketplace operates on a revenue-sharing model:
+
+1. **Platform Fee**: Configurable percentage (default 2.5%, max 10%) of each transaction
+2. **Model Owner Revenue**: Remaining amount after platform fee deduction
+3. **Automatic Distribution**: Payments are automatically split and transferred during swap transactions
+
+### Example Transaction Breakdown
+For a model with a swap cost of 1 STX (u1000000):
+- Platform fee (2.5%): 0.025 STX
+- Model owner receives: 0.975 STX
+
+## Security Features
+
+- **Access Control**: Administrative functions restricted to contract deployer
+- **Model Ownership**: Only model owners can update their models
+- **Balance Validation**: All transactions verify sufficient funds before execution
+- **Emergency Suspension**: Marketplace can be paused in case of emergency
+- **Emergency Recovery**: Users can withdraw funds during suspension
+- **Input Validation**: All inputs are validated for length and format
+- **Duplicate Prevention**: Users cannot swap to their currently assigned model
